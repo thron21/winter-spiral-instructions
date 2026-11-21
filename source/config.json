@@ -20,7 +20,7 @@
     "azimuth": 35,
     "elevation": 33,
     "fov": 30,
-    "px_per_stud": "auto",
+    "px_per_stud": 64,
     "max_render_px": 3000
   },
   "frame": [
