@@ -1,0 +1,24 @@
+name: Fetch Rebrickable element list
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-ctbvj7]
+    paths: [.github/workflows/rebrickable.yml]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download elements, parts and colors
+        run: |
+          for f in elements parts colors; do
+            curl -fL -o "$f.csv.gz" "https://cdn.rebrickable.com/media/downloads/$f.csv.gz"
+          done
+          ls -l *.csv.gz
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete rebrickable --yes --cleanup-tag -R "$GITHUB_REPOSITORY" || true
+          gh release create rebrickable elements.csv.gz parts.csv.gz colors.csv.gz -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Rebrickable element list" --notes "elements, parts and colors from rebrickable.com/downloads"
